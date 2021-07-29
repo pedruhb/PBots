@@ -1,0 +1,22 @@
+{
+  "name": "pbots",
+  "version": "1.0.0",
+  "description": "Habbo Bot in Node",
+  "main": "index.js",
+  "dependencies": {
+    "axios": "^0.21.1",
+    "net": "^1.0.2",
+    "ws": "^7.5.3"
+  },
+  "devDependencies": {
+    "electron": "^13.1.7",
+    "electron-builder": "^22.11.7"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron index.js",
+    "build": "electron-builder --win"
+  },
+  "author": "PHB",
+  "license": "ISC"
+}
