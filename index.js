@@ -1,154 +1,191 @@
-const http = require('http');
-const fs = require('fs')
-const WebSocket = require('ws');
 const Handler = require('./handler');
-const port = process.env.PORT || 8080;
 const Out = require('./system/packet/out');
-const Login = require("./login");
+const CosmicLogin = require("./login/Cosmic");
 const Functions = require("./system/functions");
-const { app, BrowserWindow } = require('electron')
+const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
+const { readFileSync, writeFile } = require('fs');
+require('@electron/remote/main').initialize()
 
-var isRandomLook, isRandomWalk, isFlooding, isAction;
+var isRandomWalk, isFlooding, Accounts = 0, Connections = 0, mainWindow, roomId;
+var enabled = true;
 
-const server = http.createServer();
-const wss = new WebSocket.Server({ clientTracking: false, noServer: true });
-
-server.on('upgrade', function (request, socket, head) {
-    wss.handleUpgrade(request, socket, head, function (ws) {
-        wss.emit('connection', ws, request);
-    });
-});
-
-wss.on('connection', function (ws, request) {
-
-    ws.on('message', function (message) {
-        const response = JSON.parse(message);
-        switch (response.action) {
-
-            case "get_bot_count":  /// fazer
-                ws.send(JSON.stringify({ tipo: "bot_count", connected: 0, accounts: 0 }));
-                break;
-
-            case "get_users_online":  /// fazer
-                ws.send(JSON.stringify({ tipo: "users_online", amount: 0 }));
-                break;
-
-            case "login":
-                for (var i in response.data.accounts) { new Login(response.data.accounts[i].username, response.data.accounts[i].password) }
-                break;
-
-            case "get_usuarios": /// fazer
-                ws.send(JSON.stringify({ tipo: "set_usuarios", data: "" }));
-                break;
-
-            case "talk":
-                if (response.data.random_bubble == true) bubble = Functions.getRandomInt(1, 11); else bubble = 1;
-                if (response.data.talk_shout == true)
-                    Handler.sendToBots(Out.Shout(response.data.text, bubble));
-                else
-                    Handler.sendToBots(Out.Talk(response.data.text, bubble));
-                break;
-
-            case "change_motto":
-                Handler.sendToBots(Out.ChangeMotto(response.data.motto));
-                break;
-
-            case "sign":
-                Handler.sendToBots(Out.Sign(response.data.sign_id));
-                break;
-
-            case "entry_room":
-                Handler.sendToBots(Out.EntryRoom(response.data.room_id));
-                break;
-
-            case "send_friend_request":
-                Handler.sendToBots(Out.SendFriendRequest(response.data.username));
-                break;
-
-            case "random_clothe":
-                if (response.data.enabled == true)
-                    randomLook();
-                else
-                    clearInterval(isRandomLook);
-                break;
-
-            case "random_walk":
-                if (response.data.enabled == true)
-                    randomWalk();
-                else
-                    clearInterval(isRandomWalk);
-                break;
-
-            case "flood":
-                if (response.data.enabled == true)
-                    flood(response.data.text, 10);
-                else
-                    clearInterval(isFlooding);
-                break;
-
-            case "action":
-                if (response.data.enabled == true)
-                    action(response.data.action_id);
-                else
-                    clearInterval(isAction);
-                break;
-
-            case "respect_user":
-                Handler.sendToBots(Out.RespectUser(response.data.user_id));
-                break;
-
+app.on('ready', () => {
+    mainWindow = new BrowserWindow({
+        width: 1000,
+        height: 543,
+        titleBarStyle: 'hiddenInset',
+        autoHideMenuBar: true,
+        show: false,
+        frame: false,
+        transparent: true,
+        resizable: false,
+        titleBarOverlay: true,
+        webPreferences: {
+            nodeIntegration: true,
+            contextIsolation: false,
+            enableRemoteModule: true
         }
+    })
+    mainWindow.loadFile(path.join(__dirname, '/gui/PBots.html'))
+    // mainWindow.webContents.openDevTools()
 
-    });
-    ws.on('close', function () {
-    });
+    mainWindow.once('ready-to-show', () => {
+        mainWindow.setTitle("PBots 1.0");
+        mainWindow.show();
+
+        try {
+            var json = JSON.parse(readFileSync(path.join(__dirname, '/configuration_cache.json'), 'utf8'));
+            json.tipo = "set_configuration";
+            mainWindow.send("pbots", JSON.stringify(json));
+        } catch (eee) { console.log(eee) }
+
+    })
 
 });
 
-function randomLook() {
-    isRandomLook = setInterval(() => {
-        Handler.sendToBots(Out.ChangeLook("M", Functions.getRandomLook()));
-    }, 2500);
+ipcMain.on('pbots', function (event, arg) {
+    HandleMessage(arg);
+});
+
+async function HandleMessage(message) {
+    const response = JSON.parse(message);
+    switch (response.action) {
+
+        case "get_bot_count":
+            mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
+            break;
+
+        case "get_users_online":
+            mainWindow.send("pbots", JSON.stringify({ tipo: "users_online", amount: Connections }));
+            break;
+
+        case "login":
+            enabled = true;
+            Accounts = 0;
+            writeFile(path.join(__dirname, '/configuration_cache.json'), `${message}`, function (erro) { });
+            for (var i in response.data.accounts) {
+                if (enabled == false) return;
+                if (response.data.cms == "cosmic") {
+                    new CosmicLogin(response.data.accounts[i].username, response.data.password, response.data.loginUrl, response.data.clientUrl, response.data.emulatorIp, response.data.emulatorPort); Accounts++;
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+            }
+            break;
+
+        case "talk":
+            if (response.data.random_bubble == true) bubble = Functions.getRandomInt(1, 11); else bubble = response.data.bubble;
+            if (response.data.type == "talk") {
+                Handler.sendToBots(Out.Talk(response.data.text, bubble));
+            } else {
+                Handler.sendToBots(Out.Shout(response.data.text, bubble));
+            }
+            break;
+
+        case "change_motto":
+            Handler.sendToBots(Out.ChangeMotto(response.data.motto));
+            break;
+
+        case "sign":
+            Handler.sendToBots(Out.Sign(response.data.sign_id));
+            break;
+
+        case "entry_room":
+            roomId = response.data.room_id;
+
+            // Handler.sendToBots(Out.GetGuestRoom(roomId));
+            // Handler.sendToBots(Out.SimplePacket(1752));
+            //Handler.sendToBots(Out.RequestRoomLoadEvent(roomId));
+            //Handler.sendToBots(Out.SimplePacket(2519));
+
+            //Handler.sendToBots(Out.aaaa(roomId));
+            Handler.sendToBots(Out.EntryRoom(roomId));
+            setInterval(() => {
+                Handler.sendToBots(Out.aaaa(roomId));
+                Handler.sendToBots(Out.SimplePacket(21));
+                Handler.sendToBots(Out.SimplePacket(2300));
+            }, 200);
+            break;
+
+        case "send_friend_request":
+            Handler.sendToBots(Out.SendFriendRequest(response.data.username));
+            break;
+
+        case "random_clothe":
+            Handler.randomLook();
+            break;
+
+        case "random_walk":
+            if (response.data.enabled == true)
+                randomWalk();
+            else
+                clearInterval(isRandomWalk);
+            break;
+
+        case "flood":
+            if (response.data.enabled == true) {
+                if (response.data.random_bubble == true) bubble = Functions.getRandomInt(1, 11); else bubble = response.data.bubble;
+                flood(response.data.text, response.data.type, bubble);
+            } else
+                clearInterval(isFlooding);
+            break;
+
+        case "action":
+            Handler.sendToBots(Out.Action(response.data.action_id));
+            break;
+
+        case "respect_user":
+            Handler.sendToBots(Out.RespectUser(response.data.user_id));
+            break;
+
+        case "dance":
+            Handler.sendToBots(Out.Dance(response.data.dance_id));
+            break;
+
+        case "stop":
+            enabled = false;
+            Handler.disconnectBots();
+            break;
+
+    }
 }
 
-function flood(text, bubble) {
+function flood(text, type, bubble) {
     isFlooding = setInterval(() => {
-        Handler.sendToBots(Out.Talk(text, bubble));
-    }, 3000);
-}
-
-function action(id) {
-    isAction = setInterval(() => {
-        Handler.sendToBots(Out.Action(id));
+        if (type == "talk")
+            Handler.sendToBots(Out.Talk(text, bubble));
+        else
+            Handler.sendToBots(Out.Shout(text, bubble));
     }, 3000);
 }
 
 function randomWalk() {
     isRandomWalk = setInterval(() => {
-        Handler.sendToBots(Out.Walk(Functions.getRandomInt(1, 66), Functions.getRandomInt(1, 66)));
+        Handler.randomWalk();
     }, 500);
 }
 
-server.listen(port, () => {
-    console.log(`WebSocket server running in ws://localhost:${port}/`);
-});
+module.exports.loginLog = (message) => {
+    console.log(message);
+    mainWindow.send("pbots", JSON.stringify({ tipo: "login_log", log: message }));
+}
 
-/// Electron
-app.on('ready', () => {
-    const mainWindow = new BrowserWindow({
-        width: 1200,
-        height: 650,
-        titleBarStyle: 'hiddenInset',
-        backgroundColor: "#111",
-        autoHideMenuBar: true,
-        show: false,
-    })
-    mainWindow.loadFile(path.join(__dirname, '/web/index.html'))
-    mainWindow.webContents.openDevTools()
-    mainWindow.once('ready-to-show', () => {
-        mainWindow.setTitle("PBots 1.0");
-        mainWindow.show()
-    })
-});
-    //
+module.exports.systemLog = (message) => {
+    console.log(message);
+    mainWindow.send("pbots", JSON.stringify({ tipo: "system_log", log: message }));
+}
+
+module.exports.packetLog = (message) => {
+    mainWindow.send("pbots", JSON.stringify({ tipo: "packet_log", log: message }));
+}
+
+module.exports.updateCounter = () => {
+    mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
+}
+setInterval(() => {
+    mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
+}, 3000);
+
+module.exports.getRoomId = () => {
+    return roomId;
+}

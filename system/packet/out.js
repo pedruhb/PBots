@@ -38,9 +38,9 @@ module.exports.SSOTicket = (sso) => {
   return packet.getBuffer();
 }
 
-module.exports.RequestRoomLoadEvent = () => {
+module.exports.RequestRoomLoadEvent = (roomId) => {
   let packet = new ClientPacket(2312);
-  packet.writeInteger(240);
+  packet.writeInteger(roomId);
   packet.writeString("");
   packet.writeInteger(-1);
   packet.prepare();
@@ -171,6 +171,23 @@ module.exports.Action = (actionId) => {
 module.exports.RespectUser = (userId) => {
   let packet = new ClientPacket(2694);
   packet.writeInteger(userId);
+  packet.prepare();
+  return packet.getBuffer();
+}
+
+module.exports.Dance = (danceId) => {
+  let packet = new ClientPacket(2080);
+  packet.writeInteger(danceId);
+  packet.prepare();
+  return packet.getBuffer();
+}
+
+
+module.exports.GetGuestRoom = (roomId) => {
+  let packet = new ClientPacket(2230);
+  packet.writeInteger(roomId);
+  packet.writeInteger(0);
+  packet.writeInteger(1);
   packet.prepare();
   return packet.getBuffer();
 }

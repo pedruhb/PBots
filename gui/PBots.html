@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>PBots</title>
+	<link rel="stylesheet" type="text/css" id="applicationStylesheet" href="pbots.css" />
+	<script src="pbots.js"></script>
+	<style>
+		.subtitulo {
+			white-space: nowrap;
+			text-align: left;
+			font-family: Montserrat;
+			font-style: normal;
+			font-weight: normal;
+			font-size: 24px;
+			color: rgba(254, 254, 254, 1);
+		}
+	</style>
+</head>
+
+<body>
+	<div id="Concept">
+
+		<svg class="Retngulo_10">
+			<rect id="Retngulo_10" rx="22" ry="22" x="0" y="0" width="1000" height="543">
+			</rect>
+		</svg>
+
+		<svg class="Fundo_Aba">
+			<rect id="Fundo_Aba" rx="18" ry="18" x="0" y="0" width="700" height="405">
+			</rect>
+		</svg>
+
+		<div id="Aba_Connection" style="display:none;z-index:99999">
+			<!-- Accounts area-->
+			<textarea width="199" height="335" id="usuariostextarea"
+				style="position: absolute;left: 288px;top: 161px;width: 216px;height: 339px;border-radius: 11px;padding: 0.375rem 0.55rem;"></textarea>
+			<div id="Accounts">
+				<span>Accounts</span>
+			</div>
+
+			<!-- Emulator Info -->
+			<div class="subtitulo">
+				<span style="
+				position: absolute;
+				top: 127px;
+				right: 171PX;
+			">Emulator Info</span>
+			</div>
+			<input type="text" placeholder="Emulator IP" id="emulatorIp"
+				style="position: absolute;top: 165px;right: 203px;padding: 8px;width: 200px;border-radius: 10px;">
+			<input type="text" placeholder="Port" id="emulatorPort"
+				style="position: absolute;top: 165px;right: 99px;padding: 8px;border-radius: 10px;width: 99px;">
+
+			<!-- Hotel Info -->
+			<div class="subtitulo">
+				<span style="
+					position: absolute;
+					top: 222px;
+					right: 194PX;
+				">Hotel Info</span>
+			</div>
+
+			<input type="text" placeholder="Accounts Unique Password" id="senha"
+				style="position: absolute;top: 259px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+
+			<select id="cms"
+				style="position: absolute;top: 295px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+				<option value="cosmic">Cosmic CMS</option>
+				<option value="brain">Brain CMS</option>
+				<option value="crazzy">CrazzY CMS</option>
+			</select>
+
+			<input type="text" placeholder="Hotel Login URL" id="loginUrl"
+				style="position: absolute;top: 333px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+
+			<input type="text" placeholder="Hotel Client URL" id="clientUrl"
+				style="position: absolute;top: 369px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+
+
+			<!-- Start -->
+			<button id="startBtn"
+				style="position: absolute; top: 450px;right: 208px; padding: 13px; border-radius: 10px;width: 100px;cursor: pointer;"
+				onclick="startButton()">Start</button>
+
+		</div>
+
+		<div id="Aba_Chat_Actions" style="display:none">
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 125px;right: 464PX;">Send Message</span>
+				</div>
+				<input type="text" placeholder="Message" id="talk_message"
+					style="position: absolute;top: 179px;right: 423px;padding: 8px;width: 262px;border-radius: 10px;">
+
+				<select id="talk_bubble"
+					style="position: absolute;top: 225px;right: 557px;padding: 8px;width: 127px;border-radius: 10px;">
+					<option value="0">Bubble 0</option>
+				</select>
+				<input type="checkbox" id="talk_randomBubble" style=" right: 530px;position: absolute;top: 236px;">
+				<div class="subtitulo" style="font-size: 11px;">
+					<span style="position: absolute;top: 236px;right: 431PX;">Random Bubble</span>
+				</div>
+
+				<select id="talk_type"
+					style="position: absolute;top: 270px;right: 495px;padding: 8px;width: 127px;border-radius: 10px;">
+					<option value="talk">Talk</option>
+					<option value="shout">Shout</option>
+				</select>
+				<button
+					style="position: absolute;top: 320px;right: 510px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="talk()">Talk</button>
+			</div>
+
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 125px;right: 111PX;">Flood Message</span>
+				</div>
+				<input type="text" placeholder="Message" id="flood_message"
+					style="position: absolute;top: 179px;right: 74px;padding: 8px;width: 262px;border-radius: 10px;">
+
+				<select id="flood_bubble"
+					style="position: absolute;top: 225px;right: 209px;padding: 8px;width: 127px;border-radius: 10px;">
+					<option value="0">Bubble 0</option>
+				</select>
+				<input type="checkbox" id="flood_randomBubble" style="right: 182px;position: absolute;top: 236px;">
+				<div class="subtitulo" style="font-size: 11px;">
+					<span style="position: absolute;top: 236px;right: 83PX;">Random Bubble</span>
+				</div>
+				<select id="flood_type"
+					style="position: absolute;top: 270px;right: 136px;padding: 8px;width: 127px;border-radius: 10px;">
+					<option value="talk">Talk</option>
+					<option value="shout">Shout</option>
+				</select>
+				<button
+					style="position: absolute;top: 320px;right: 149px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="startFlood()">Start Flood</button>
+			</div>
+
+
+		</div>
+
+		<div id="Aba_Room_Actions" style="display:none">
+
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 134px;right: 534PX;">Entry Room</span>
+				</div>
+				<input type="number" placeholder="Room ID" id="roomId"
+					style="position: absolute;top: 179px;right: 536px;padding: 8px;width: 142px;border-radius: 10px;">
+				<button
+					style="position: absolute;top: 230px;right: 558px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="entryRoom()">Go</button>
+			</div>
+
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 134px;right: 313PX;">Respect User</span>
+				</div>
+				<input type="number" placeholder="User ID" id="userRespectId"
+					style="position: absolute;top: 179px;right: 332px;padding: 8px;width: 120px;border-radius: 10px;">
+				<button
+					style="position: absolute;top: 230px;right: 343px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="respectUser()">Respect</button>
+			</div>
+
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 134px;right: 74PX;">Friend Request</span>
+				</div>
+				<input type="text" placeholder="Username" id="addFriendUsername"
+					style="position: absolute;top: 179px;right: 96px;padding: 8px;width: 143px;border-radius: 10px;">
+				<button
+					style="position: absolute;top: 230px;right: 113px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="friendRequest()">Send</button>
+			</div>
+
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 334px;right: 564PX;">Action</span>
+				</div>
+				<select id="action_id"
+					style="position: absolute;top: 379px;right: 536px;padding: 8px;width: 143px;border-radius: 10px;">
+					<option value="1"> o/ </option>
+					<option value="7"> _b </option>
+					<option value="2"> Kiss </option>
+					<option value="3"> :D </option>
+					<option value="5"> AFK </option>
+					<option value="6"> Jump </option>
+				</select>
+				<button
+					style="position: absolute;top: 430px;right: 553px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="sendAction()">Send</button>
+			</div>
+
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 334px;right: 224PX;">Dance</span>
+				</div>
+				<select id="dance_id"
+					style="position: absolute;top: 379px;right: 190px;padding: 8px;width: 143px;border-radius: 10px;">
+					<option value="0"> Stop </option>
+					<option value="1"> Hap-Hop </option>
+					<option value="2"> Pogo Mogo</option>
+					<option value="3"> Duck Funk </option>
+					<option value="4"> Rollie </option>
+				</select>
+				<button
+					style="position: absolute;top: 430px;right: 213px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="dance()">Dance</button>
+			</div>
+
+
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 334px;right: 404PX;">Sign</span>
+				</div>
+				<select id="sign_id"
+					style="position: absolute;top: 379px;right: 360px;padding: 8px;width: 143px;border-radius: 10px;">
+					<option value="0"> 0 </option>
+					<option value="1"> 1 </option>
+					<option value="2"> 2 </option>
+					<option value="3"> 3 </option>
+					<option value="4"> 4 </option>
+					<option value="5"> 5 </option>
+					<option value="6"> 6 </option>
+					<option value="7"> 7 </option>
+					<option value="8"> 8 </option>
+					<option value="9"> 9 </option>
+					<option value="10"> 10 </option>
+					<option value="15"> :) </option>
+					<option value="14"> Bola de Futebol </option>
+					<option value="11"> Coração </option>
+					<option value="12"> Caveira </option>
+					<option value="17"> Cartão Amarelo </option>
+					<option value="16"> Cartão Vermelho </option>
+					<option value="13"> Ponto de Exclamação </option>
+				</select>
+				<button
+					style="position: absolute;top: 430px;right: 383px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="sign()">Send</button>
+			</div>
+
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 334px;right: 71PX;">Actions</span>
+				</div>
+				<button id="startWalk"
+					style="position: absolute;top: 376px;right: 65px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="startWalk()">Start Walk</button>
+
+				<button
+					style="position: absolute;top: 422px;right: 65px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="randomLook()">Random Look</button>
+
+			</div>
+
+
+		</div>
+
+		<div id="Aba_Other_Actions" style="display:none">
+			<div>
+				<div class="subtitulo">
+					<span style="position: absolute;top: 134px;right: 522PX;">Change Motto</span>
+				</div>
+				<input type="text" placeholder="New Motto" id="newMotto"
+					style="position: absolute;top: 179px;right: 536px;padding: 8px;width: 142px;border-radius: 10px;">
+				<button
+					style="position: absolute;top: 230px;right: 558px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+					onclick="changeMotto()">Change</button>
+			</div>
+		</div>
+
+		<div id="Aba_Logs" style="display:none">
+
+			<textarea width="199" height="335" id="systemLog"
+				style="position: absolute;left: 288px;top: 161px;width: 216px;height: 339px;border-radius: 11px;padding: 0.375rem 0.55rem;"></textarea>
+			<div id="Accounts">
+				<span style="position: absolute;left: -17px;">System Log's</span>
+			</div>
+
+			<textarea width="199" height="335" id="packetLog"
+				style="position: absolute;left: 512px;top: 161px;width: 216px;height: 339px;border-radius: 11px;padding: 0.375rem 0.55rem;"></textarea>
+			<div id="Accounts">
+				<span style="position: absolute;right: -242px;">Packet Log's</span>
+			</div>
+
+			<textarea width="199" height="335" id="loginLog"
+				style="position: absolute;left: 735px;top: 161px;width: 216px;height: 339px;border-radius: 11px;padding: 0.375rem 0.55rem;"></textarea>
+			<div id="Accounts">
+				<span style="position: relative;left: 436px;">Login Log's</span>
+			</div>
+
+		</div>
+
+
+		<div id="PBots">
+			<div id="PBots_">
+				<span>PBots</span><br>
+			</div>
+			<div id="v10_">
+				<span>v1.0</span><br>
+			</div>
+		</div>
+		<div id="TOP_Infos" style="cursor: move;-webkit-app-region: drag;">
+			<div id="Accounts_0">
+				<span id="accountsLogged">Accounts: 0</span>
+			</div>
+			<div id="Connected_0_">
+				<span id="accountsConnected">Connected: 0</span><br>
+			</div>
+			<svg class="FUndo">
+				<rect id="FUndo" rx="30" ry="30" x="0" y="0" width="620" height="60">
+				</rect>
+			</svg>
+		</div>
+		<div id="Menu" style="z-index:999999999999">
+			<div id="Logs_Switch">
+				<div id="Grupo_3" style="cursor:pointer" onclick="logsSwitch()">
+					<svg class="Retngulo_8">
+						<rect id="Retngulo_8" rx="11" ry="11" x="0" y="0" width="41" height="22">
+						</rect>
+					</svg>
+					<svg id="elipseLogs" class="Elipse_3">
+						<ellipse id="Elipse_3" rx="8" ry="8" cx="8" cy="8">
+						</ellipse>
+					</svg>
+				</div>
+				<div id="Logs">
+					<span>Log's</span>
+				</div>
+				<div id="Aways_On_Top_Switch">
+					<div id="Grupo_5" class="Grupo_5">
+						<div id="Grupo_3_" style="cursor:pointer" onclick="alwaysSwitch()">
+							<svg class="Retngulo_8_">
+								<rect id="Retngulo_8_" rx="11" ry="11" x="0" y="0" width="41" height="22">
+								</rect>
+							</svg>
+							<svg id="elipseAways" class="Elipse_3_">
+								<ellipse id="Elipse_3_" rx="8" ry="8" cx="8" cy="8">
+								</ellipse>
+							</svg>
+						</div>
+						<div id="Aways_on_top">
+							<span>Always on top</span>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="Logs_Menu" style="cursor: pointer;" onclick="selectMenu(this.id)">
+				<svg class="Retngulo_7">
+					<rect id="Retngulo_7" rx="29" ry="29" x="0" y="0" width="314" height="58">
+					</rect>
+				</svg>
+				<div id="Logs_">
+					<span>Log's</span>
+				</div>
+				<div id="Icon_ionic-ios-calendar">
+					<svg class="Caminho_1" viewBox="3.375 6.75 23 19.462">
+						<path id="Caminho_1"
+							d="M 24.16346168518066 6.75 L 21.95192337036133 6.75 L 21.95192337036133 8.076923370361328 C 21.95192337036133 8.320192337036133 21.75288581848145 8.519230842590332 21.50961494445801 8.519230842590332 L 20.625 8.519230842590332 C 20.38172912597656 8.519230842590332 20.18269157409668 8.320192337036133 20.18269157409668 8.076923370361328 L 20.18269157409668 6.75 L 9.56730842590332 6.75 L 9.56730842590332 8.076923370361328 C 9.56730842590332 8.320192337036133 9.368269920349121 8.519230842590332 9.125000953674316 8.519230842590332 L 8.240385055541992 8.519230842590332 C 7.997115612030029 8.519230842590332 7.79807710647583 8.320192337036133 7.79807710647583 8.076923370361328 L 7.79807710647583 6.75 L 5.586538314819336 6.75 C 4.370192527770996 6.75 3.375 7.745192527770996 3.375 8.961538314819336 L 3.375 24.00000190734863 C 3.375 25.21634674072266 4.370192527770996 26.21154022216797 5.586538314819336 26.21154022216797 L 24.16346168518066 26.21154022216797 C 25.37980842590332 26.21154022216797 26.375 25.21634674072266 26.375 24.00000190734863 L 26.375 8.961538314819336 C 26.375 7.745192527770996 25.37980842590332 6.75 24.16346168518066 6.75 Z M 24.60576820373535 23.33654022216797 C 24.60576820373535 23.94471168518066 24.10817337036133 24.44230842590332 23.5 24.44230842590332 L 6.25 24.44230842590332 C 5.64182710647583 24.44230842590332 5.144230842590332 23.94471168518066 5.144230842590332 23.33654022216797 L 5.144230842590332 13.38461494445801 C 5.144230842590332 13.1413459777832 5.343269348144531 12.942307472229 5.586538314819336 12.942307472229 L 24.16346168518066 12.942307472229 C 24.40673065185547 12.942307472229 24.60576820373535 13.1413459777832 24.60576820373535 13.38461494445801 L 24.60576820373535 23.33654022216797 Z">
+						</path>
+					</svg>
+					<svg class="Caminho_2" viewBox="9 4.5 1.769 1.769">
+						<path id="Caminho_2"
+							d="M 10.76923084259033 4.942307949066162 C 10.76923084259033 4.699038505554199 10.57019233703613 4.5 10.32692337036133 4.5 L 9.442307472229004 4.5 C 9.199038505554199 4.5 9 4.699038505554199 9 4.942307949066162 L 9 6.269230842590332 L 10.76923084259033 6.269230842590332 L 10.76923084259033 4.942307949066162 Z">
+						</path>
+					</svg>
+					<svg class="Caminho_3" viewBox="24.75 4.5 1.769 1.769">
+						<path id="Caminho_3"
+							d="M 26.51923179626465 4.942307949066162 C 26.51923179626465 4.699038505554199 26.32019424438477 4.5 26.07692337036133 4.5 L 25.19230842590332 4.5 C 24.94903755187988 4.5 24.75 4.699038505554199 24.75 4.942307949066162 L 24.75 6.269230842590332 L 26.51923179626465 6.269230842590332 L 26.51923179626465 4.942307949066162 Z">
+						</path>
+					</svg>
+				</div>
+			</div>
+			<div id="Other_Actons_Menu" style="cursor: pointer;" onclick="selectMenu(this.id)">
+				<svg class="Retngulo_6">
+					<rect id="Retngulo_6" rx="29" ry="29" x="0" y="0" width="314" height="58">
+					</rect>
+				</svg>
+				<div id="Other_Actions">
+					<span>Other Actions</span>
+				</div>
+				<svg class="Icon_ionic-ios-settings" id="svgothera" viewBox="4.5 4.5 23 23.006">
+					<path id="Icon_ionic-ios-settings"
+						d="M 25.6013011932373 16 C 25.6013011932373 14.74218845367432 26.38593673706055 13.67005252838135 27.5 13.23880290985107 C 27.20651054382324 12.01093769073486 26.72135353088379 10.86093807220459 26.08046913146973 9.818750381469727 C 25.69713401794434 9.986458778381348 25.28984260559082 10.07630252838135 24.87656211853027 10.07630252838135 C 24.12187576293945 10.07630252838135 23.3671875 9.788802146911621 22.78619766235352 9.213802337646484 C 21.89374923706055 8.321353912353516 21.69609260559082 7.009634971618652 22.17526054382324 5.919530868530273 C 21.13906288146973 5.278645992279053 19.98307228088379 4.793489456176758 18.76119804382324 4.5 C 18.3359375 5.608072757720947 17.2578125 6.398697853088379 16 6.398697853088379 C 14.74218845367432 6.398697853088379 13.66406345367432 5.608072757720947 13.23880290985107 4.5 C 12.01093769073486 4.793489456176758 10.86093807220459 5.278645992279053 9.818750381469727 5.919531345367432 C 10.30390644073486 7.003645420074463 10.10026073455811 8.321353912353516 9.207812309265137 9.213803291320801 C 8.6328125 9.788803100585938 7.872135162353516 10.07630252838135 7.117447376251221 10.07630252838135 C 6.704166412353516 10.07630252838135 6.296874523162842 9.992448806762695 5.913540840148926 9.818751335144043 C 5.278645992279053 10.86692714691162 4.793489456176758 12.01692771911621 4.5 13.24479198455811 C 5.608072757720947 13.67005252838135 6.398697853088379 14.74218845367432 6.398697853088379 16.00598907470703 C 6.398697853088379 17.26380157470703 5.614062309265137 18.3359375 4.505990028381348 18.76718711853027 C 4.799479007720947 19.99505043029785 5.284635543823242 21.14505195617676 5.925520896911621 22.18723678588867 C 6.308854103088379 22.01952934265137 6.716145992279053 21.9356746673584 7.123437404632568 21.9356746673584 C 7.878124713897705 21.9356746673584 8.6328125 22.22317504882812 9.213803291320801 22.79817581176758 C 10.10026073455811 23.68463325500488 10.30390739440918 25.00234222412109 9.824740409851074 26.08645820617676 C 10.86692810058594 26.72734260559082 12.02291870117188 27.21249961853027 13.24479293823242 27.50598907470703 C 13.67005348205566 26.39791679382324 14.74218845367432 25.61328125 16 25.61328125 C 17.2578125 25.61328125 18.32994842529297 26.39791679382324 18.75520896911621 27.50598907470703 C 19.98307228088379 27.21249961853027 21.1330738067627 26.72734260559082 22.17526054382324 26.08645820617676 C 21.69609260559082 25.00234413146973 21.89974021911621 23.69062423706055 22.78619766235352 22.79817581176758 C 23.36119651794434 22.22317695617676 24.11588478088379 21.9356746673584 24.87656211853027 21.9356746673584 C 25.28385353088379 21.9356746673584 25.69713592529297 22.01952934265137 26.0744800567627 22.18723678588867 C 26.71536636352539 21.14505004882812 27.20052146911621 19.98905944824219 27.49401092529297 18.76718711853027 C 26.39192771911621 18.3359375 25.6013011932373 17.26380157470703 25.6013011932373 16 Z M 16.05390739440918 20.78567695617676 C 13.40052223205566 20.78567695617676 11.26224136352539 18.63541603088379 11.26224136352539 15.99401187896729 C 11.26224136352539 13.35260581970215 13.40052223205566 11.20234489440918 16.05390739440918 11.20234489440918 C 18.7072925567627 11.20234489440918 20.84557342529297 13.35260581970215 20.84557342529297 15.99401187896729 C 20.84557342529297 18.63541603088379 18.7072925567627 20.78567695617676 16.05390739440918 20.78567695617676 Z">
+					</path>
+				</svg>
+			</div>
+			<div id="Room_Actions_Menu" style="cursor: pointer;" onclick="selectMenu(this.id)">
+				<svg class="Retngulo_5">
+					<rect id="Retngulo_5" rx="29" ry="29" x="0" y="0" width="314" height="58">
+					</rect>
+				</svg>
+				<div id="Room_Actions">
+					<span>Room Actions</span>
+				</div>
+				<svg class="Icon_open-move" id="svgroom" viewBox="0 0 23 23">
+					<path id="Icon_open-move"
+						d="M 11.5 0 L 6.571428775787354 4.928571701049805 L 9.857143402099609 4.928571701049805 L 9.857143402099609 9.857143402099609 L 4.928571701049805 9.857143402099609 L 4.928571701049805 6.571428775787354 L 0 11.5 L 4.928571701049805 16.4285717010498 L 4.928571701049805 13.14285755157471 L 9.857143402099609 13.14285755157471 L 9.857143402099609 18.0714282989502 L 6.571428775787354 18.0714282989502 L 11.5 23 L 16.4285717010498 18.0714282989502 L 13.14285755157471 18.0714282989502 L 13.14285755157471 13.14285755157471 L 18.0714282989502 13.14285755157471 L 18.0714282989502 16.4285717010498 L 23 11.5 L 18.0714282989502 6.571428775787354 L 18.0714282989502 9.857143402099609 L 13.14285755157471 9.857143402099609 L 13.14285755157471 4.928571701049805 L 16.4285717010498 4.928571701049805 L 11.5 0 Z">
+					</path>
+				</svg>
+			</div>
+			<div id="Chat_Actions_Menu" style="cursor: pointer;" onclick="selectMenu(this.id)">
+				<svg class="Retngulo_4">
+					<rect id="Retngulo_4" rx="29" ry="29" x="0" y="0" width="314" height="58">
+					</rect>
+				</svg>
+				<div id="Repetio_de_grade_1">
+					<div id="Repetio_de_grade_1_0" class="">
+						<div id="Chat_Actions">
+							<span>Chat Actions</span>
+						</div>
+					</div>
+				</div>
+				<svg class="Icon_open-move_br" id="svgchat" viewBox="0 0 23 23">
+					<path id="Icon_open-move_br"
+						d="M 11.5 0 L 6.571428775787354 4.928571701049805 L 9.857143402099609 4.928571701049805 L 9.857143402099609 9.857143402099609 L 4.928571701049805 9.857143402099609 L 4.928571701049805 6.571428775787354 L 0 11.5 L 4.928571701049805 16.4285717010498 L 4.928571701049805 13.14285755157471 L 9.857143402099609 13.14285755157471 L 9.857143402099609 18.0714282989502 L 6.571428775787354 18.0714282989502 L 11.5 23 L 16.4285717010498 18.0714282989502 L 13.14285755157471 18.0714282989502 L 13.14285755157471 13.14285755157471 L 18.0714282989502 13.14285755157471 L 18.0714282989502 16.4285717010498 L 23 11.5 L 18.0714282989502 6.571428775787354 L 18.0714282989502 9.857143402099609 L 13.14285755157471 9.857143402099609 L 13.14285755157471 4.928571701049805 L 16.4285717010498 4.928571701049805 L 11.5 0 Z">
+					</path>
+				</svg>
+			</div>
+			<div id="Connection_Menu" style="cursor: pointer;" onclick="selectMenu(this.id)">
+				<svg class="Retngulo_3">
+					<rect id="Retngulo_3" rx="29" ry="29" x="0" y="0" width="314" height="58">
+					</rect>
+				</svg>
+				<div id="Repetio_de_grade_2">
+					<div id="Repetio_de_grade_2_0" class="">
+						<div id="Connection">
+							<span>Connection</span>
+						</div>
+					</div>
+				</div>
+				<svg class="Icon_metro-wifi-connect" id="svgconn" viewBox="2.727 9.259 23 16.263">
+					<path id="Icon_metro-wifi-connect"
+						d="M 14.22711753845215 18.55261993408203 C 16.14878463745117 18.55261993408203 17.89129829406738 19.33432006835938 19.15338706970215 20.59640884399414 L 17.51128578186035 22.23851013183594 C 16.6699047088623 21.3970947265625 15.50819301605225 20.87597274780273 14.22711753845215 20.87597274780273 C 12.94604206085205 20.87597274780273 11.78436660766602 21.39709281921387 10.94294929504395 22.23851013183594 L 9.300847053527832 20.59640884399414 C 10.56293678283691 19.33432006835938 12.30545139312744 18.55261993408203 14.22711753845215 18.55261993408203 Z M 6.01283073425293 17.30839347839355 C 8.206947326660156 15.11427593231201 11.12417125701904 13.90591526031494 14.22711753845215 13.90591526031494 C 17.33006286621094 13.90591526031494 20.24728775024414 15.11427593231201 22.44143867492676 17.30839347839355 L 20.79857444763184 18.95122146606445 C 19.04322814941406 17.19592666625977 16.70947456359863 16.22926712036133 14.22711753845215 16.22926712036133 C 11.74472427368164 16.22926712036133 9.410988807678223 17.19592666625977 7.65569543838501 18.95125770568848 L 6.01283073425293 17.30839347839355 Z M 20.55796241760254 10.53774356842041 C 22.49473190307617 11.35694313049316 24.2338695526123 12.52943801879883 25.72709655761719 14.0226993560791 L 24.08426856994629 15.66552829742432 C 21.45133018493652 13.03258800506592 17.95061683654785 11.58256149291992 14.22711753845215 11.58256149291992 C 10.50358200073242 11.58256149291992 7.002942562103271 13.03258800506592 4.369966506958008 15.66552639007568 L 2.727102279663086 14.02266216278076 C 4.220364570617676 12.5294361114502 5.959503173828125 11.35694122314453 7.896271705627441 10.53774166107178 C 9.90205192565918 9.68939208984375 12.032057762146 9.259209632873535 14.22711753845215 9.259209632873535 C 16.42217636108398 9.259209632873535 18.55214881896973 9.68939208984375 20.55796241760254 10.53774261474609 Z M 13.0654411315918 24.36100387573242 C 13.0654411315918 23.71943092346191 13.58554553985596 23.19932746887207 14.22711753845215 23.19932746887207 C 14.86868953704834 23.19932746887207 15.3887939453125 23.71943092346191 15.3887939453125 24.36100387573242 C 15.3887939453125 25.0025749206543 14.86868953704834 25.52268028259277 14.22711753845215 25.52268028259277 C 13.58554553985596 25.52268028259277 13.0654411315918 25.0025749206543 13.0654411315918 24.36100387573242 Z">
+					</path>
+				</svg>
+			</div>
+		</div>
+		<div id="Buttons_Close_Minimize" style="z-index: 999999999999999999999;">
+			<svg class="Linha_1" viewBox="0 0 20 3" style="cursor: pointer;" onclick="minimizeApp()">
+				<path id="Linha_1" d="M 0 0 L 20 0">
+				</path>
+			</svg>
+			<div id="X" style="cursor: pointer;" onclick="closeApp()">
+				<svg class="Linha_2" viewBox="0 0 12.777 12.777">
+					<path id="Linha_2" d="M 0 12.77685546875 L 12.77685546875 0">
+					</path>
+				</svg>
+				<svg class="Linha_3" viewBox="0 0 12.777 12.777">
+					<path id="Linha_3" d="M 12.77685546875 12.77685546875 L 0 0">
+					</path>
+				</svg>
+			</div>
+		</div>
+	</div>
+</body>
+
+</html>
