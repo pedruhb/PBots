@@ -1,7 +1,7 @@
 let net = require('net');
-const Out = require('./system/packet/out');
+const Out = require('./packet/out');
 const Handler = require('./handler');
-const App = require('./index');
+const App = require('../index');
 
 module.exports = class Connection {
 
@@ -28,11 +28,8 @@ module.exports = class Connection {
 		});
 
 		this.client.on('data', (data) => {
-			console.log("PP");
+			try {
 				var packetHeader = data.readInt16BE(4);
-				console.log(packetHeader);
-				if (packetHeader == 1840) console.log("CU");
-
 				switch (packetHeader) {
 					case 3928:
 						this.client.write(Out.SimplePacket(2596));
@@ -51,7 +48,7 @@ module.exports = class Connection {
 						App.updateCounter();
 						break;
 					case 1840:
-						console.log("recebeu 1840");
+						//console.log("recebeu 1840");
 						this.client.write(Out.aaaa(App.getRoomId()));
 						this.client.write(Out.SimplePacket(21));
 						this.client.write(Out.SimplePacket(2300));
@@ -65,7 +62,7 @@ module.exports = class Connection {
 						break;
 
 					case 3878:
-						this.client.write(Out.GetGuestRoom(App.getRoomId()));
+						//this.client.write(Out.GetGuestRoom(App.getRoomId()));
 						break;
 
 					case 687:
@@ -102,6 +99,7 @@ module.exports = class Connection {
 						break;
 				}
 				App.packetLog(`${this.username} -> Packet Received -> ${packetHeader}`);
+			} catch { }
 		});
 		this.client.on('close', (e) => {
 			Handler.removeBot(this.client);

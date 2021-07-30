@@ -1,5 +1,5 @@
-const Functions = require("./system/functions");
-const Out = require('./system/packet/out');
+const Functions = require("./functions");
+const Out = require('./packet/out');
 
 var bots = [];
 

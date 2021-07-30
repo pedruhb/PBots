@@ -1,6 +1,6 @@
 const axios = require('axios')
 const Connection = require('../connection')
-const App = require('../index')
+const App = require('../../index')
 
 module.exports = class Login {
 
@@ -21,7 +21,7 @@ module.exports = class Login {
         App.loginLog("Logging as " + this.username + ":" + this.password + " in Cosmic CMS");
 
         const webservice = axios.create({
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.164 Safari/537.36 OPR/77.0.4054.275' }
         })
 
         const formData = {

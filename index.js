@@ -1,6 +1,6 @@
-const Handler = require('./handler');
+const Handler = require('./system/handler');
 const Out = require('./system/packet/out');
-const CosmicLogin = require("./login/Cosmic");
+const CosmicLogin = require("./system/login/cosmic");
 const Functions = require("./system/functions");
 const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
@@ -27,7 +27,7 @@ app.on('ready', () => {
             enableRemoteModule: true
         }
     })
-    mainWindow.loadFile(path.join(__dirname, '/gui/PBots.html'))
+    mainWindow.loadFile(path.join(__dirname, '/system/gui/PBots.html'))
     // mainWindow.webContents.openDevTools()
 
     mainWindow.once('ready-to-show', () => {
@@ -35,7 +35,7 @@ app.on('ready', () => {
         mainWindow.show();
 
         try {
-            var json = JSON.parse(readFileSync(path.join(__dirname, '/configuration_cache.json'), 'utf8'));
+            var json = JSON.parse(readFileSync(path.join(__dirname, '/system/configuration_cache.json'), 'utf8'));
             json.tipo = "set_configuration";
             mainWindow.send("pbots", JSON.stringify(json));
         } catch (eee) { console.log(eee) }
@@ -63,7 +63,7 @@ async function HandleMessage(message) {
         case "login":
             enabled = true;
             Accounts = 0;
-            writeFile(path.join(__dirname, '/configuration_cache.json'), `${message}`, function (erro) { });
+            writeFile(path.join(__dirname, '/system/configuration_cache.json'), `${message}`, function (erro) { });
             for (var i in response.data.accounts) {
                 if (enabled == false) return;
                 if (response.data.cms == "cosmic") {
@@ -166,12 +166,12 @@ function randomWalk() {
 }
 
 module.exports.loginLog = (message) => {
-    console.log(message);
+    //console.log(message);
     mainWindow.send("pbots", JSON.stringify({ tipo: "login_log", log: message }));
 }
 
 module.exports.systemLog = (message) => {
-    console.log(message);
+    //console.log(message);
     mainWindow.send("pbots", JSON.stringify({ tipo: "system_log", log: message }));
 }
 
