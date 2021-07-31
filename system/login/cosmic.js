@@ -1,18 +1,16 @@
 const axios = require('axios')
-const Connection = require('../connection')
+const Connection = require('../connection/arcturus/connection')
 const App = require('../../index')
 
 module.exports = class Login {
 
-    constructor(username, password, loginUrl, clientUrl, emulatorIp, emulatorPort) {
+    constructor(username, password, options) {
         this.username = username;
         this.password = password;
-        this.loginUrl = loginUrl;
-        this.clientUrl = clientUrl;
-        this.emulatorIp = emulatorIp;
-        this.emulatorPort = emulatorPort;
-        this.login_url = "";
-        this.client_url = "";
+        this.loginUrl = options.loginUrl;
+        this.clientUrl = options.clientUrl;
+        this.emulatorIp = options.emulatorIp;
+        this.emulatorPort = options.emulatorPort;
         this.StartLogin();
     }
 

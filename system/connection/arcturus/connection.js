@@ -1,7 +1,7 @@
 let net = require('net');
-const Out = require('./packet/out');
-const Handler = require('./handler');
-const App = require('../index');
+const Out = require('./packets');
+const Handler = require('../../handler');
+const App = require('../../../index');
 
 module.exports = class Connection {
 

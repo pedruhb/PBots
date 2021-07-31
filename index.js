@@ -1,11 +1,16 @@
 const Handler = require('./system/handler');
-const Out = require('./system/packet/out');
+const Out = require('./system/connection/arcturus/packets');
 const CosmicLogin = require("./system/login/cosmic");
+const CrazzYLogin = require("./system/login/crazzy");
 const Functions = require("./system/functions");
 const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
-const { readFileSync, writeFile } = require('fs');
+const { readFileSync, writeFile, existsSync } = require('fs');
 require('@electron/remote/main').initialize()
+
+if (!existsSync(path.join(__dirname, '/system/json/habbos.json'))){
+    writeFile(path.join(__dirname, '/system/json/habbos.json'), JSON.stringify({data: []}), function (erro) { });
+}
 
 var isRandomWalk, isFlooding, Accounts = 0, Connections = 0, mainWindow, roomId;
 var enabled = true;
@@ -28,16 +33,22 @@ app.on('ready', () => {
         }
     })
     mainWindow.loadFile(path.join(__dirname, '/system/gui/PBots.html'))
-    // mainWindow.webContents.openDevTools()
+    mainWindow.webContents.openDevTools()
 
     mainWindow.once('ready-to-show', () => {
         mainWindow.setTitle("PBots 1.0");
         mainWindow.show();
 
         try {
-            var json = JSON.parse(readFileSync(path.join(__dirname, '/system/configuration_cache.json'), 'utf8'));
-            json.tipo = "set_configuration";
-            mainWindow.send("pbots", JSON.stringify(json));
+            if (existsSync(path.join(__dirname, '/system/json/configuration_cache.json'))) {
+                var json = JSON.parse(readFileSync(path.join(__dirname, '/system/json/configuration_cache.json'), 'utf8'));
+                json.tipo = "set_configuration";
+                mainWindow.send("pbots", JSON.stringify(json));
+            }
+            if (existsSync(path.join(__dirname, '/system/json/habbos.json'))) {
+                var json2 = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8'));
+                mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: json2.data }));
+            }
         } catch (eee) { console.log(eee) }
 
     })
@@ -52,6 +63,22 @@ async function HandleMessage(message) {
     const response = JSON.parse(message);
     switch (response.action) {
 
+        case "add_habbo":
+            if(response.data.habboName == "") return;
+            var object = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8'));
+            object.data.push(response.data);
+            writeFile(path.join(__dirname, '/system/json/habbos.json'), JSON.stringify(object), function (erro) { });
+            mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: object.data }));
+            break;
+
+        case "delete_habbo":
+            var json2 = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8'));
+            json2.data[response.data.index] = null;
+            json2 = JSON.parse(JSON.stringify(json2));
+            writeFile(path.join(__dirname, '/system/json/habbos.json'), JSON.stringify(json2), function (erro) { });
+            mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: json2.data }));
+            break;
+
         case "get_bot_count":
             mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
             break;
@@ -63,11 +90,16 @@ async function HandleMessage(message) {
         case "login":
             enabled = true;
             Accounts = 0;
-            writeFile(path.join(__dirname, '/system/configuration_cache.json'), `${message}`, function (erro) { });
+            writeFile(path.join(__dirname, '/system/json/configuration_cache.json'), `${message}`, function (erro) { });
             for (var i in response.data.accounts) {
                 if (enabled == false) return;
-                if (response.data.cms == "cosmic") {
-                    new CosmicLogin(response.data.accounts[i].username, response.data.password, response.data.loginUrl, response.data.clientUrl, response.data.emulatorIp, response.data.emulatorPort); Accounts++;
+
+                var jsonHoteis = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8')).data;
+                if (jsonHoteis[response.data.hotel].cms == "cosmic") {
+                    new CosmicLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                } else if (jsonHoteis[response.data.hotel].cms == "crazzy") {
+                    new CrazzYLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
                     await new Promise(resolve => setTimeout(resolve, 500));
                 }
             }
@@ -92,14 +124,7 @@ async function HandleMessage(message) {
 
         case "entry_room":
             roomId = response.data.room_id;
-
-            // Handler.sendToBots(Out.GetGuestRoom(roomId));
-            // Handler.sendToBots(Out.SimplePacket(1752));
-            //Handler.sendToBots(Out.RequestRoomLoadEvent(roomId));
-            //Handler.sendToBots(Out.SimplePacket(2519));
-
-            //Handler.sendToBots(Out.aaaa(roomId));
-            Handler.sendToBots(Out.EntryRoom(roomId));
+            Handler.sendToBots(Out.RequestRoomLoadEvent(roomId));
             setInterval(() => {
                 Handler.sendToBots(Out.aaaa(roomId));
                 Handler.sendToBots(Out.SimplePacket(21));
@@ -165,8 +190,17 @@ function randomWalk() {
     }, 500);
 }
 
+function isJson(str) {
+    try {
+        JSON.parse(str);
+    } catch (e) {
+        return false;
+    }
+    return true;
+}
+
 module.exports.loginLog = (message) => {
-    //console.log(message);
+    console.log(message);
     mainWindow.send("pbots", JSON.stringify({ tipo: "login_log", log: message }));
 }
 

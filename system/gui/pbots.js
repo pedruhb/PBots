@@ -4,7 +4,7 @@ var alwaysOnTop = false;
 var started = false;
 const remote = require('@electron/remote');
 const { ipcRenderer } = require('electron')
-var loginLogCount, packetLogCount, systemLogCount;
+var loginLogCount, packetLogCount, systemLogCount, hoteisOption;
 
 function logsSwitch() {
 	if (logs) {
@@ -53,6 +53,7 @@ function alwaysSwitch() {
 function selectMenu(campo) {
 	if (campo == menuSelected) return;
 	console.log("SELECTED PAGE: " + campo);
+	closeManageHabbos();
 	switch (campo) {
 		case "Connection_Menu":
 			menuConnected(true);
@@ -215,6 +216,26 @@ window.onload = function () {
 	menuConnected(true);
 };
 
+function manageHabbos() {
+	document.getElementById("Aba_ManageHabbos").style.display = "";
+	document.getElementById("Aba_ManageHabbos").style.zIndex = "9999999";
+	menuConnected(false);
+	menuChatActions(false);
+	menuRoomActions(false);
+	menuOtherActions(false);
+	menuLogs(false);
+}
+
+function closeManageHabbos() {
+	document.getElementById("Aba_ManageHabbos").style.display = "none";
+	document.getElementById("Aba_ManageHabbos").style.zIndex = "0";
+	menuConnected(true);
+	menuChatActions(false);
+	menuRoomActions(false);
+	menuOtherActions(false);
+	menuLogs(false);
+}
+
 //// Conexões
 ipcRenderer.on('pbots', (e, message) => {
 
@@ -225,25 +246,22 @@ ipcRenderer.on('pbots', (e, message) => {
 	switch (response.tipo) {
 
 		case "bot_count":
-			document.getElementById('accountsConnected').innerText = "Connected: "+response.connected;
-			document.getElementById('accountsLogged').innerText = "Accounts: "+response.accounts;
+			document.getElementById('accountsConnected').innerText = "Connected: " + response.connected;
+			document.getElementById('accountsLogged').innerText = "Accounts: " + response.accounts;
 			break;
 
 		case "set_configuration":
 			if (response.data.length < 1) return;
-			document.getElementById('senha').value = response.data.password;
-			document.getElementById('loginUrl').value = response.data.loginUrl;
-			document.getElementById('clientUrl').value = response.data.clientUrl;
-			document.getElementById('emulatorIp').value = response.data.emulatorIp;
-			document.getElementById('emulatorPort').value = response.data.emulatorPort;
-			document.getElementById('cms').value = response.data.cms;
+			console.log(response.data);
 			for (var i = 0; i < response.data.accounts.length; i++) {
 				document.getElementById('usuariostextarea').value += response.data.accounts[i].username + "\n";
 			}
+			document.getElementById('senha').value = response.data.password;
+			document.getElementById('hotel').value = response.data.hotel;
 			break;
 
 		case "system_log":
-			if(!logs) return;
+			if (!logs) return;
 			container = document.getElementById('systemLog');
 			container.value += response.log + "\n";
 			container.scrollTop = container.scrollHeight
@@ -252,7 +270,7 @@ ipcRenderer.on('pbots', (e, message) => {
 			break;
 
 		case "packet_log":
-			if(!logs) return;
+			if (!logs) return;
 			container = document.getElementById('packetLog');
 			container.value += response.log + "\n";
 			container.scrollTop = container.scrollHeight
@@ -261,12 +279,23 @@ ipcRenderer.on('pbots', (e, message) => {
 			break;
 
 		case "login_log":
-			if(!logs) return;
+			if (!logs) return;
 			container = document.getElementById('loginLog');
 			container.value += response.log + "\n";
 			container.scrollTop = container.scrollHeight
 			loginLogCount++;
 			if (loginLogCount == 200) container.value = response.log;
+			break;
+
+		case "set_hoteis":
+			document.getElementById('hotel').length = 0;
+			document.getElementById('hotelSelecionar').length = 0;
+			for (var i in response.data) {
+				if(response.data[i] == null) continue;
+				console.log("ADDED: " + response.data[i].name + " as " + i);
+				document.getElementById('hotel').add(new Option(response.data[i].name, i));
+				document.getElementById('hotelSelecionar').add(new Option(response.data[i].name, i));
+			}
 			break;
 
 		default:
@@ -281,10 +310,20 @@ function sendMessage(json) {
 	return ipcRenderer.send("pbots", json);
 }
 
+function deleteSelected(){
+	var json = JSON.stringify({ action: 'delete_habbo', data: { index: document.getElementById('hotelSelecionar').value} })
+	sendMessage(json);
+}
+
+function addHabbo(){
+	var json = JSON.stringify({ action: 'add_habbo', data: { name: document.getElementById('habboName').value, emulatorIp: document.getElementById('emulatorIp').value, emulatorPort: document.getElementById('emulatorPort').value, cms: document.getElementById('habboCms').value, emulator: document.getElementById('habboEmulator').value, loginUrl: document.getElementById('cmsLoginUrl').value, clientUrl: document.getElementById('cmsClientUrl').value} })
+	sendMessage(json);
+}
+
 function login() {
 	const users = document.getElementById('usuariostextarea').value.split('\n').filter(String);
 	const data = users.map(username => ({ username }))
-	var json = JSON.stringify({ action: 'login', data: { accounts: data, password: document.getElementById('senha').value, cms: document.getElementById('cms').value, loginUrl: document.getElementById('loginUrl').value, clientUrl: document.getElementById('clientUrl').value, emulatorIp: document.getElementById('emulatorIp').value, emulatorPort: document.getElementById('emulatorPort').value } })
+	var json = JSON.stringify({ action: 'login', data: { accounts: data, password: document.getElementById('senha').value, hotel: document.getElementById('hotel').value } })
 	sendMessage(json);
 }
 

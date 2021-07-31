@@ -1,4 +1,4 @@
-const ClientPacket = require('../encoding/client_packet');
+const ClientPacket = require('../../encoding/client_packet');
 var crypto = require('crypto');
 
 module.exports.ReleaseVersionEvent = () => {
@@ -133,15 +133,6 @@ module.exports.ChangeMotto = (motto) => {
 module.exports.Sign = (signId) => {
   let packet = new ClientPacket(1975);
   packet.writeInteger(signId);
-  packet.prepare();
-  return packet.getBuffer();
-}
-
-module.exports.EntryRoom = (roomId) => {
-  let packet = new ClientPacket(2312);
-  packet.writeInteger(roomId);
-  packet.writeString("");
-  packet.writeInteger(-1);
   packet.prepare();
   return packet.getBuffer();
 }

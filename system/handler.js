@@ -1,5 +1,5 @@
 const Functions = require("./functions");
-const Out = require('./packet/out');
+const Out = require('./connection/arcturus/packets');
 
 var bots = [];
 

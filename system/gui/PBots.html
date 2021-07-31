@@ -6,6 +6,7 @@
 	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>PBots</title>
+	<link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
 	<link rel="stylesheet" type="text/css" id="applicationStylesheet" href="pbots.css" />
 	<script src="pbots.js"></script>
 	<style>
@@ -34,7 +35,9 @@
 			</rect>
 		</svg>
 
-		<div id="Aba_Connection" style="display:none;z-index:99999">
+
+
+		<div id="Aba_Connection" style="display:none;">
 			<!-- Accounts area-->
 			<textarea width="199" height="335" id="usuariostextarea"
 				style="position: absolute;left: 288px;top: 161px;width: 216px;height: 339px;border-radius: 11px;padding: 0.375rem 0.55rem;"></textarea>
@@ -42,49 +45,91 @@
 				<span>Accounts</span>
 			</div>
 
-			<!-- Emulator Info -->
-			<div class="subtitulo">
-				<span style="
-				position: absolute;
-				top: 127px;
-				right: 171PX;
-			">Emulator Info</span>
-			</div>
-			<input type="text" placeholder="Emulator IP" id="emulatorIp"
-				style="position: absolute;top: 165px;right: 203px;padding: 8px;width: 200px;border-radius: 10px;">
-			<input type="text" placeholder="Port" id="emulatorPort"
-				style="position: absolute;top: 165px;right: 99px;padding: 8px;border-radius: 10px;width: 99px;">
-
 			<!-- Hotel Info -->
 			<div class="subtitulo">
 				<span style="
 					position: absolute;
 					top: 222px;
-					right: 194PX;
-				">Hotel Info</span>
+					right: 220PX;
+				">Options</span>
 			</div>
 
 			<input type="text" placeholder="Accounts Unique Password" id="senha"
 				style="position: absolute;top: 259px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
 
-			<select id="cms"
+			<select id="hotel"
 				style="position: absolute;top: 295px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+			</select>
+
+			<button id="startBtn"
+				style="position: absolute;top: 335px;right: 208px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+				onclick="startButton()">Start</button>
+
+			<button id="startBtn"
+				style="position: absolute;top: 430px;right: 208px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+				onclick="manageHabbos()">Manage Habbos</button>
+
+		</div>
+
+		<div id="Aba_ManageHabbos" style="display:none;">
+
+			<select id="hotelSelecionar" size="20"
+				style="position: absolute;left: 288px;top: 161px;width: 216px;height: 287px;border-radius: 11px;padding: 0.375rem 0.55rem;">
+			</select>
+
+			<button id="startBtn"
+				style="position: absolute;top: 457px;right: 531px;padding: 13px;border-radius: 10px;width: 140px;cursor: pointer;"
+				onclick="deleteSelected()">Delete Selected</button>
+
+			<div id="Accounts">
+				<span>My Habbos</span>
+			</div>
+
+			<div class="subtitulo">
+				<span style="
+							position: absolute;
+							top: 154px;
+							right: 194PX;
+						">Add Habbo</span>
+			</div>
+
+			<input type="text" placeholder="Name" id="habboName"
+				style="position: absolute;top: 189px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+
+			<select id="habboCms"
+				style="position: absolute;top: 225px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
 				<option value="cosmic">Cosmic CMS</option>
 				<option value="brain">Brain CMS</option>
 				<option value="crazzy">CrazzY CMS</option>
 			</select>
 
-			<input type="text" placeholder="Hotel Login URL" id="loginUrl"
-				style="position: absolute;top: 333px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+			<select id="habboEmulator"
+				style="position: absolute;top: 263px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+				<option value="arcturus">Arcturus Emulator</option>
+				<option value="comet">Comet Emulator</option>
+				<option value="plus">Plus Emulator</option>
+			</select>
 
-			<input type="text" placeholder="Hotel Client URL" id="clientUrl"
-				style="position: absolute;top: 369px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+			<input type="text" placeholder="Emulator IP" id="emulatorIp"
+				style="position: absolute;top: 301px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+
+			<input type="number" placeholder="Emulator Port" id="emulatorPort"
+				style="position: absolute;top: 336px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+
+			<input type="text" placeholder="CMS Login Url" id="cmsLoginUrl"
+				style="position: absolute;top: 370px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
+
+			<input type="text" placeholder="CMS Client Url" id="cmsClientUrl"
+				style="position: absolute;top: 405px;right: 132px;padding: 8px;width: 242px;border-radius: 10px;">
 
 
-			<!-- Start -->
 			<button id="startBtn"
-				style="position: absolute; top: 450px;right: 208px; padding: 13px; border-radius: 10px;width: 100px;cursor: pointer;"
-				onclick="startButton()">Start</button>
+				style="position: absolute;top: 443px;right: 208px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+				onclick="addHabbo()">Add</button>
+
+			<button id="startBtn"
+				style="position: absolute;top: 120px;right: 48px;padding: 13px;border-radius: 10px;width: 100px;cursor: pointer;"
+				onclick="closeManageHabbos()">Close</button>
 
 		</div>
 
