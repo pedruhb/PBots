@@ -8,8 +8,8 @@ const path = require('path')
 const { readFileSync, writeFile, existsSync } = require('fs');
 require('@electron/remote/main').initialize()
 
-if (!existsSync(path.join(__dirname, '/system/json/habbos.json'))){
-    writeFile(path.join(__dirname, '/system/json/habbos.json'), JSON.stringify({data: []}), function (erro) { });
+if (!existsSync(path.join(__dirname, '/system/json/habbos.json'))) {
+    writeFile(path.join(__dirname, '/system/json/habbos.json'), JSON.stringify({ data: [] }), function (erro) { });
 }
 
 var isRandomWalk, isFlooding, Accounts = 0, Connections = 0, mainWindow, roomId;
@@ -40,14 +40,14 @@ app.on('ready', () => {
         mainWindow.show();
 
         try {
+            if (existsSync(path.join(__dirname, '/system/json/habbos.json'))) {
+                var json2 = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8'));
+                mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: json2.data }));
+            }
             if (existsSync(path.join(__dirname, '/system/json/configuration_cache.json'))) {
                 var json = JSON.parse(readFileSync(path.join(__dirname, '/system/json/configuration_cache.json'), 'utf8'));
                 json.tipo = "set_configuration";
                 mainWindow.send("pbots", JSON.stringify(json));
-            }
-            if (existsSync(path.join(__dirname, '/system/json/habbos.json'))) {
-                var json2 = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8'));
-                mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: json2.data }));
             }
         } catch (eee) { console.log(eee) }
 
@@ -64,7 +64,7 @@ async function HandleMessage(message) {
     switch (response.action) {
 
         case "add_habbo":
-            if(response.data.habboName == "") return;
+            if (response.data.habboName == "") return;
             var object = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8'));
             object.data.push(response.data);
             writeFile(path.join(__dirname, '/system/json/habbos.json'), JSON.stringify(object), function (erro) { });
