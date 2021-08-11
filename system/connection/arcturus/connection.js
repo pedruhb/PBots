@@ -56,20 +56,16 @@ module.exports = class Connection {
 					case 1640:
 						//this.client.write(Out.GetGuestRoom(App.getRoomId()));
 						break;
-
 					case 2376:
 						this.client.write(Out.SimplePacket(796));
 						break;
-
 					case 3878:
 						//this.client.write(Out.GetGuestRoom(App.getRoomId()));
 						break;
-
 					case 687:
 						this.client.write(Out.RequestRoomLoadEvent(App.getRoomId()));
 						this.client.write(Out.SimplePacket(2519));
 						break;
-
 					case 2491:
 						this.client.write(Out.HotelViewDataEvent("2015-08-18 13:00,gamesmaker;2015-08-19 13:00"));
 						this.client.write(Out.SimplePacket(1827));

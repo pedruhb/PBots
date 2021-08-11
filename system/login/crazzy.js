@@ -36,7 +36,6 @@ module.exports = class Login {
         }
 
         const { data: dom } = await webservice.get(`${this.clientUrl}?token=${json.token}`);
-        //console.log(dom);
         let sso = new RegExp("\"sso.ticket\":\"(.+)\"").exec(dom)[1];
         sso = sso.split("\"")[0];
         if (sso == null || sso == "") {
@@ -46,8 +45,5 @@ module.exports = class Login {
         console.log(`${this.clientUrl}?token=${json.token}`);
         App.loginLog(`Login success! -> ${this.username} -> ${sso}`);
         new Connection(sso, this.username, this.emulatorIp, this.emulatorPort);
-
-
     }
 }
-

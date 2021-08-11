@@ -30,8 +30,7 @@ function startButton() {
 }
 
 function closeApp() {
-	var window = remote.getCurrentWindow();
-	window.close();
+	return ipcRenderer.send("closeapp");
 }
 
 function minimizeApp() {
@@ -291,7 +290,7 @@ ipcRenderer.on('pbots', (e, message) => {
 			document.getElementById('hotel').length = 0;
 			document.getElementById('hotelSelecionar').length = 0;
 			for (var i in response.data) {
-				if(response.data[i] == null) continue;
+				if (response.data[i] == null) continue;
 				console.log("ADDED: " + response.data[i].name + " as " + i);
 				document.getElementById('hotel').add(new Option(response.data[i].name, i));
 				document.getElementById('hotelSelecionar').add(new Option(response.data[i].name, i));
@@ -310,13 +309,13 @@ function sendMessage(json) {
 	return ipcRenderer.send("pbots", json);
 }
 
-function deleteSelected(){
-	var json = JSON.stringify({ action: 'delete_habbo', data: { index: document.getElementById('hotelSelecionar').value} })
+function deleteSelected() {
+	var json = JSON.stringify({ action: 'delete_habbo', data: { index: document.getElementById('hotelSelecionar').value } })
 	sendMessage(json);
 }
 
-function addHabbo(){
-	var json = JSON.stringify({ action: 'add_habbo', data: { name: document.getElementById('habboName').value, emulatorIp: document.getElementById('emulatorIp').value, emulatorPort: document.getElementById('emulatorPort').value, cms: document.getElementById('habboCms').value, emulator: document.getElementById('habboEmulator').value, loginUrl: document.getElementById('cmsLoginUrl').value, clientUrl: document.getElementById('cmsClientUrl').value} })
+function addHabbo() {
+	var json = JSON.stringify({ action: 'add_habbo', data: { name: document.getElementById('habboName').value, emulatorIp: document.getElementById('emulatorIp').value, emulatorPort: document.getElementById('emulatorPort').value, cms: document.getElementById('habboCms').value, emulator: document.getElementById('habboEmulator').value, loginUrl: document.getElementById('cmsLoginUrl').value, clientUrl: document.getElementById('cmsClientUrl').value } })
 	sendMessage(json);
 }
 

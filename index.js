@@ -2,23 +2,48 @@ const Handler = require('./system/handler');
 const Out = require('./system/connection/arcturus/packets');
 const CosmicLogin = require("./system/login/cosmic");
 const CrazzYLogin = require("./system/login/crazzy");
+const BrainLogin = require("./system/login/brain");
 const Functions = require("./system/functions");
-const { app, BrowserWindow, ipcMain } = require('electron')
+const { app, BrowserWindow, ipcMain, Notification, dialog } = require('electron')
 const path = require('path')
-const { readFileSync, writeFile, existsSync } = require('fs');
+const { readFileSync, writeFile, existsSync, mkdirSync } = require('fs');
 require('@electron/remote/main').initialize()
+const axios = require('axios')
+const dataPath = app.getPath('userData');
+var pJson = require('./package.json');
+const open = require('open');
+const discordrp = require('discord-rich-presence')('871927121411440700');
 
-if (!existsSync(path.join(__dirname, '/system/json/habbos.json'))) {
-    writeFile(path.join(__dirname, '/system/json/habbos.json'), JSON.stringify({ data: [] }), function (erro) { });
+// Create json folders
+if (!existsSync(path.join(dataPath, '/system/'))) mkdirSync(path.join(dataPath, '/system/'));
+if (!existsSync(path.join(dataPath, '/system/json/'))) mkdirSync(path.join(dataPath, '/system/json/'));
+
+// Create habbos.json for saving the habbos
+if (!existsSync(path.join(dataPath, '/system/json/habbos.json'))) {
+    writeFile(path.join(dataPath, '/system/json/habbos.json'), JSON.stringify({ data: [] }), function (erro) { });
 }
 
+/// declare vars
 var isRandomWalk, isFlooding, Accounts = 0, Connections = 0, mainWindow, roomId;
 var enabled = true;
 
+/// rich presence
+function setPresence() {
+    discordrp.updatePresence({
+        state: `${Handler.botCount()} bots connected`,
+        details: `Using PBots v${pJson.version}`,
+        largeImageKey: 'grande',
+        instance: true,
+    });
+}
+setPresence()
++41
+/// run the electron
 app.on('ready', () => {
     mainWindow = new BrowserWindow({
         width: 1000,
         height: 543,
+        icon: path.join(__dirname, '/icon.png'),
         titleBarStyle: 'hiddenInset',
         autoHideMenuBar: true,
         show: false,
@@ -33,19 +58,20 @@ app.on('ready', () => {
         }
     })
     mainWindow.loadFile(path.join(__dirname, '/system/gui/PBots.html'))
-    mainWindow.webContents.openDevTools()
+    // mainWindow.webContents.openDevTools()
 
     mainWindow.once('ready-to-show', () => {
         mainWindow.setTitle("PBots 1.0");
         mainWindow.show();
-
+        /// load json files
         try {
-            if (existsSync(path.join(__dirname, '/system/json/habbos.json'))) {
-                var json2 = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8'));
+
+            if (existsSync(path.join(dataPath, '/system/json/habbos.json'))) {
+                var json2 = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8'));
                 mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: json2.data }));
             }
-            if (existsSync(path.join(__dirname, '/system/json/configuration_cache.json'))) {
-                var json = JSON.parse(readFileSync(path.join(__dirname, '/system/json/configuration_cache.json'), 'utf8'));
+            if (existsSync(path.join(dataPath, '/system/json/configuration_cache.json'))) {
+                var json = JSON.parse(readFileSync(path.join(dataPath, '/system/json/configuration_cache.json'), 'utf8'));
                 json.tipo = "set_configuration";
                 mainWindow.send("pbots", JSON.stringify(json));
             }
@@ -55,8 +81,33 @@ app.on('ready', () => {
 
 });
 
+/// check updates
+app.on("ready", () => {
+    checkUpdates();
+});47
+
+/// handle ipc messages
 ipcMain.on('pbots', function (event, arg) {
     HandleMessage(arg);
+});
+
+/// close app alert
+ipcMain.on('closeapp', function () {
+    const options = {
+        type: 'question',
+        buttons: ['Yes', 'No'],
+        defaultId: 1,
+        title: 'Heads up!',
+        message: 'Do you want to close PBots?',
+        detail: 'All bots will be disconnected!'
+    };
+    dialog.showMessageBox(null, options).then(result => {
+        if (result.response === 0) {
+            try {
+                mainWindow.close();
+            } catch (e) { console.log(e) }
+        }
+    });
 });
 
 async function HandleMessage(message) {
@@ -65,22 +116,22 @@ async function HandleMessage(message) {
 
         case "add_habbo":
             if (response.data.habboName == "") return;
-            var object = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8'));
+            var object = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8'));
             object.data.push(response.data);
-            writeFile(path.join(__dirname, '/system/json/habbos.json'), JSON.stringify(object), function (erro) { });
+            writeFile(path.join(dataPath, '/system/json/habbos.json'), JSON.stringify(object), function (erro) { });
             mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: object.data }));
             break;
 
         case "delete_habbo":
-            var json2 = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8'));
+            var json2 = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8'));
             json2.data[response.data.index] = null;
             json2 = JSON.parse(JSON.stringify(json2));
-            writeFile(path.join(__dirname, '/system/json/habbos.json'), JSON.stringify(json2), function (erro) { });
+            writeFile(path.join(dataPath, '/system/json/habbos.json'), JSON.stringify(json2), function (erro) { });
             mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: json2.data }));
             break;
 
         case "get_bot_count":
-            mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
+     47       mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
             break;
 
         case "get_users_online":
@@ -90,28 +141,27 @@ async function HandleMessage(message) {
         case "login":
             enabled = true;
             Accounts = 0;
-            writeFile(path.join(__dirname, '/system/json/configuration_cache.json'), `${message}`, function (erro) { });
+            writeFile(path.join(dataPath, '/system/json/configuration_cache.json'), `${message}`, function (erro) { });
             for (var i in response.data.accounts) {
                 if (enabled == false) return;
-
-                var jsonHoteis = JSON.parse(readFileSync(path.join(__dirname, '/system/json/habbos.json'), 'utf8')).data;
+                var jsonHoteis = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8')).data;
                 if (jsonHoteis[response.data.hotel].cms == "cosmic") {
                     new CosmicLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
-                    await new Promise(resolve => setTimeout(resolve, 500));
                 } else if (jsonHoteis[response.data.hotel].cms == "crazzy") {
                     new CrazzYLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
-                    await new Promise(resolve => setTimeout(resolve, 500));
+                } else if (jsonHoteis[response.data.hotel].cms == "brain") {
+                    new BrainLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
                 }
+                await new Promise(resolve => setTimeout(resolve, 500));
             }
             break;
 
         case "talk":
             if (response.data.random_bubble == true) bubble = Functions.getRandomInt(1, 11); else bubble = response.data.bubble;
-            if (response.data.type == "talk") {
+            if (response.data.type == "talk")
                 Handler.sendToBots(Out.Talk(response.data.text, bubble));
-            } else {
+            else
                 Handler.sendToBots(Out.Shout(response.data.text, bubble));
-            }
             break;
 
         case "change_motto":
@@ -128,7 +178,7 @@ async function HandleMessage(message) {
             setInterval(() => {
                 Handler.sendToBots(Out.aaaa(roomId));
                 Handler.sendToBots(Out.SimplePacket(21));
-                Handler.sendToBots(Out.SimplePacket(2300));
+       4         Handler.sendToBots(Out.SimplePacket(2300));
             }, 200);
             break;
 
@@ -184,28 +234,50 @@ function flood(text, type, bubble) {
     }, 3000);
 }
 
+/// other functions
 function randomWalk() {
     isRandomWalk = setInterval(() => {
         Handler.randomWalk();
     }, 500);
 }
 
-function isJson(str) {
-    try {
-        JSON.parse(str);
-    } catch (e) {
-        return false;
+async function checkUpdates() {
+    const { data: dom } = await axios.get("https://raw.githubusercontent.com/pedruhb/pedruhb/main/versions/pbots");
+    if (pJson.version != dom.replace(/(\r\n|\n|\r)/gm, "")) {
+        const { data: link } = await axios.get("https://raw.githubusercontent.com/pedruhb/pedruhb/main/versions/pbots.update");
+        notification = new Notification({ title: 'New update available!', body: 'Click here to update your app.' })
+        notification.show()
+        notification.on('click', async () => {
+            try {
+                console.log(link);
+                open(`${link}`.replace(/(\r\n|\n|\r)/gm, ""));
+            } catch (e) { console.log(e) }
+        })
+        setTimeout(() => {
+            const options = {
+                type: 'question',
+                buttons: ['Yes, please', 'No, thanks'],
+                defaultId: 2,
+                title: 'New update available!',
+                message: 'New update available!',
+                detail: 'Do you want to check out the new update?'
+            };
+            dialog.showMessageBox(null, options).then(result => {
+                if (result.response === 0) {
+                    try {
+                        open(`${link}`.replace(/(\r\n|\n|\r)/gm, ""));
+                    } catch (e) { console.log(e) }
+                }
+            });
+        }, 1000);
     }
-    return true;
 }
 
 module.exports.loginLog = (message) => {
-    console.log(message);
     mainWindow.send("pbots", JSON.stringify({ tipo: "login_log", log: message }));
 }
 
 module.exports.systemLog = (message) => {
-    //console.log(message);
     mainWindow.send("pbots", JSON.stringify({ tipo: "system_log", log: message }));
 }
 
@@ -217,6 +289,7 @@ module.exports.updateCounter = () => {
     mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
 }
 setInterval(() => {
+    setPresence();
     mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
 }, 3000);
 

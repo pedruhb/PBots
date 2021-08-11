@@ -51,10 +51,7 @@ module.exports = class Login {
                 return;
             }
 
-            //App.loginLog(`Login success! -> ${this.username} -> ${sso}`);
             new Connection(sso, this.username, this.emulatorIp, this.emulatorPort);
         }
-
     }
 }
-

@@ -1,18 +1,71 @@
 {
-  "name": "pbots",
+  "name": "PBots",
   "version": "1.0.0",
   "description": "Habbo Bot in Node",
   "main": "index.js",
   "dependencies": {
     "@electron/remote": "^1.2.0",
     "axios": "^0.21.1",
+    "discord-rich-presence": "0.0.8",
     "https": "^1.0.0",
     "net": "^1.0.2",
+    "open": "^8.2.1",
     "ws": "^7.5.3"
   },
   "devDependencies": {
     "electron": "^13.1.7",
     "electron-builder": "^22.11.7"
+  },
+  "build": {
+    "mac": {
+      "icon": "icone.png",
+      "category": "public.games.social-networking",
+      "darkModeSupport": true,
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements-mac.plist",
+      "entitlementsInherit": "build/entitlements-mac.plist",
+      "target": [
+        "dmg"
+      ]
+    },
+    "win": {
+      "icon": "icone.png"
+    },
+    "dmg": {
+      "iconSize": 160,
+      "contents": [
+        {
+          "x": 180,
+          "y": 170
+        },
+        {
+          "x": 480,
+          "y": 170,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "ia32",
+            "armv7l",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "Network;Chat"
+    },
+    "nsis": {
+      "installerIcon": "icone.ico",
+      "uninstallerIcon": "icone.ico",
+      "artifactName": "PBots-${version}.${ext}"
+    }
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
