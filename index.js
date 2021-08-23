@@ -37,7 +37,7 @@ function setPresence() {
     });
 }
 setPresence()
-+41
+    + 41
 /// run the electron
 app.on('ready', () => {
     mainWindow = new BrowserWindow({
@@ -84,7 +84,7 @@ app.on('ready', () => {
 /// check updates
 app.on("ready", () => {
     checkUpdates();
-});47
+}); 47
 
 /// handle ipc messages
 ipcMain.on('pbots', function (event, arg) {
@@ -111,118 +111,120 @@ ipcMain.on('closeapp', function () {
 });
 
 async function HandleMessage(message) {
-    const response = JSON.parse(message);
-    switch (response.action) {
+    try {
+        const response = JSON.parse(message);
+        switch (response.action) {
 
-        case "add_habbo":
-            if (response.data.habboName == "") return;
-            var object = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8'));
-            object.data.push(response.data);
-            writeFile(path.join(dataPath, '/system/json/habbos.json'), JSON.stringify(object), function (erro) { });
-            mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: object.data }));
-            break;
+            case "add_habbo":
+                if (response.data.habboName == "") return;
+                var object = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8'));
+                object.data.push(response.data);
+                writeFile(path.join(dataPath, '/system/json/habbos.json'), JSON.stringify(object), function (erro) { });
+                mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: object.data }));
+                break;
 
-        case "delete_habbo":
-            var json2 = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8'));
-            json2.data[response.data.index] = null;
-            json2 = JSON.parse(JSON.stringify(json2));
-            writeFile(path.join(dataPath, '/system/json/habbos.json'), JSON.stringify(json2), function (erro) { });
-            mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: json2.data }));
-            break;
+            case "delete_habbo":
+                var json2 = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8'));
+                json2.data[response.data.index] = null;
+                json2 = JSON.parse(JSON.stringify(json2));
+                writeFile(path.join(dataPath, '/system/json/habbos.json'), JSON.stringify(json2), function (erro) { });
+                mainWindow.send("pbots", JSON.stringify({ tipo: "set_hoteis", data: json2.data }));
+                break;
 
-        case "get_bot_count":
-     47       mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
-            break;
+            case "get_bot_count":
+                mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
+                break;
 
-        case "get_users_online":
-            mainWindow.send("pbots", JSON.stringify({ tipo: "users_online", amount: Connections }));
-            break;
+            case "get_users_online":
+                mainWindow.send("pbots", JSON.stringify({ tipo: "users_online", amount: Connections }));
+                break;
 
-        case "login":
-            enabled = true;
-            Accounts = 0;
-            writeFile(path.join(dataPath, '/system/json/configuration_cache.json'), `${message}`, function (erro) { });
-            for (var i in response.data.accounts) {
-                if (enabled == false) return;
-                var jsonHoteis = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8')).data;
-                if (jsonHoteis[response.data.hotel].cms == "cosmic") {
-                    new CosmicLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
-                } else if (jsonHoteis[response.data.hotel].cms == "crazzy") {
-                    new CrazzYLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
-                } else if (jsonHoteis[response.data.hotel].cms == "brain") {
-                    new BrainLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+            case "login":
+                enabled = true;
+                Accounts = 0;
+                writeFile(path.join(dataPath, '/system/json/configuration_cache.json'), `${message}`, function (erro) { });
+                for (var i in response.data.accounts) {
+                    if (enabled == false) return;
+                    var jsonHoteis = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8')).data;
+                    if (jsonHoteis[response.data.hotel].cms == "cosmic") {
+                        new CosmicLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+                    } else if (jsonHoteis[response.data.hotel].cms == "crazzy") {
+                        new CrazzYLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+                    } else if (jsonHoteis[response.data.hotel].cms == "brain") {
+                        new BrainLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, 500));
                 }
-                await new Promise(resolve => setTimeout(resolve, 500));
-            }
-            break;
+                break;
 
-        case "talk":
-            if (response.data.random_bubble == true) bubble = Functions.getRandomInt(1, 11); else bubble = response.data.bubble;
-            if (response.data.type == "talk")
-                Handler.sendToBots(Out.Talk(response.data.text, bubble));
-            else
-                Handler.sendToBots(Out.Shout(response.data.text, bubble));
-            break;
-
-        case "change_motto":
-            Handler.sendToBots(Out.ChangeMotto(response.data.motto));
-            break;
-
-        case "sign":
-            Handler.sendToBots(Out.Sign(response.data.sign_id));
-            break;
-
-        case "entry_room":
-            roomId = response.data.room_id;
-            Handler.sendToBots(Out.RequestRoomLoadEvent(roomId));
-            setInterval(() => {
-                Handler.sendToBots(Out.aaaa(roomId));
-                Handler.sendToBots(Out.SimplePacket(21));
-       4         Handler.sendToBots(Out.SimplePacket(2300));
-            }, 200);
-            break;
-
-        case "send_friend_request":
-            Handler.sendToBots(Out.SendFriendRequest(response.data.username));
-            break;
-
-        case "random_clothe":
-            Handler.randomLook();
-            break;
-
-        case "random_walk":
-            if (response.data.enabled == true)
-                randomWalk();
-            else
-                clearInterval(isRandomWalk);
-            break;
-
-        case "flood":
-            if (response.data.enabled == true) {
+            case "talk":
                 if (response.data.random_bubble == true) bubble = Functions.getRandomInt(1, 11); else bubble = response.data.bubble;
-                flood(response.data.text, response.data.type, bubble);
-            } else
-                clearInterval(isFlooding);
-            break;
+                if (response.data.type == "talk")
+                    Handler.sendToBots(Out.Talk(response.data.text, bubble));
+                else
+                    Handler.sendToBots(Out.Shout(response.data.text, bubble));
+                break;
 
-        case "action":
-            Handler.sendToBots(Out.Action(response.data.action_id));
-            break;
+            case "change_motto":
+                Handler.sendToBots(Out.ChangeMotto(response.data.motto));
+                break;
 
-        case "respect_user":
-            Handler.sendToBots(Out.RespectUser(response.data.user_id));
-            break;
+            case "sign":
+                Handler.sendToBots(Out.Sign(response.data.sign_id));
+                break;
 
-        case "dance":
-            Handler.sendToBots(Out.Dance(response.data.dance_id));
-            break;
+            case "entry_room":
+                roomId = response.data.room_id;
+                Handler.sendToBots(Out.RequestRoomLoadEvent(roomId));
+                setInterval(() => {
+                    Handler.sendToBots(Out.aaaa(roomId));
+                    Handler.sendToBots(Out.SimplePacket(21));
+                    Handler.sendToBots(Out.SimplePacket(2300));
+                }, 200);
+                break;
 
-        case "stop":
-            enabled = false;
-            Handler.disconnectBots();
-            break;
+            case "send_friend_request":
+                Handler.sendToBots(Out.SendFriendRequest(response.data.username));
+                break;
 
-    }
+            case "random_clothe":
+                Handler.randomLook();
+                break;
+
+            case "random_walk":
+                if (response.data.enabled == true)
+                    randomWalk();
+                else
+                    clearInterval(isRandomWalk);
+                break;
+
+            case "flood":
+                if (response.data.enabled == true) {
+                    if (response.data.random_bubble == true) bubble = Functions.getRandomInt(1, 11); else bubble = response.data.bubble;
+                    flood(response.data.text, response.data.type, bubble);
+                } else
+                    clearInterval(isFlooding);
+                break;
+
+            case "action":
+                Handler.sendToBots(Out.Action(response.data.action_id));
+                break;
+
+            case "respect_user":
+                Handler.sendToBots(Out.RespectUser(response.data.user_id));
+                break;
+
+            case "dance":
+                Handler.sendToBots(Out.Dance(response.data.dance_id));
+                break;
+
+            case "stop":
+                enabled = false;
+                Handler.disconnectBots();
+                break;
+
+        }
+    } catch { }
 }
 
 function flood(text, type, bubble) {
