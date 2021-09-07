@@ -3,6 +3,7 @@ const Out = require('./system/connection/arcturus/packets');
 const CosmicLogin = require("./system/login/cosmic");
 const CrazzYLogin = require("./system/login/crazzy");
 const BrainLogin = require("./system/login/brain");
+const HionixLogin = require("./system/login/hionix");
 const Functions = require("./system/functions");
 const { app, BrowserWindow, ipcMain, Notification, dialog } = require('electron')
 const path = require('path')
@@ -37,7 +38,7 @@ function setPresence() {
     });
 }
 setPresence()
-    + 41
+
 /// run the electron
 app.on('ready', () => {
     mainWindow = new BrowserWindow({
@@ -152,6 +153,8 @@ async function HandleMessage(message) {
                         new CrazzYLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
                     } else if (jsonHoteis[response.data.hotel].cms == "brain") {
                         new BrainLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+                    } else if (jsonHoteis[response.data.hotel].cms == "hionix") {
+                        new HionixLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
                     }
                     await new Promise(resolve => setTimeout(resolve, 500));
                 }

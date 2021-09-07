@@ -75,3 +75,9 @@ typings/
 # FuseBox cache
 .fusebox/
 dist/pbots Setup 1.0.0.exe
+dist/
+node_modules/
+.blockmap
+.exe
+.yml
+.yaml
