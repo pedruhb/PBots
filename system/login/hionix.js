@@ -22,16 +22,12 @@ module.exports = class Login {
             headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.164 Safari/537.36 OPR/77.0.4054.275' }
         })
 
-        const formData = {
-            username: this.username,
-            password: this.password
-        };
-
-        const { data: loginOutput } = await webservice.get("https://hionix.es/botsso.php?username=" + this.username + "&password=" + this.password + "", formData);
+        const { data: loginOutput } = await webservice.get("https://hionix.es/botsso.php?username=" + this.username + "&password=" + this.password + "");
 
         let sso = String(loginOutput).trim();
 
         App.loginLog(`Login success! -> ${this.username} -> ${sso}`);
+
         new Connection(sso, this.username, "51.161.110.0", 30000);
     }
 }
