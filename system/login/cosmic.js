@@ -2,6 +2,7 @@ const axios = require('axios')
 const Connection = require('../connection/arcturus/connection')
 const App = require('../../index')
 const https = require('https')
+var qs = require('qs');
 
 module.exports = class Login {
 
@@ -31,7 +32,7 @@ module.exports = class Login {
             remember_me: "false"
         };
 
-        const login = await webservice.post(this.loginUrl, formData);
+        const login = await webservice.post(this.loginUrl, qs.stringify(formData));
         const cookie = login.headers["set-cookie"][0];
         if (login.status != 200 && login.status != 201) {
             App.loginLog(`Erro HTTP ${login.status} ao realizar login.`);
@@ -40,7 +41,7 @@ module.exports = class Login {
 
             const { data: dom } = await webservice.get(this.clientUrl, { headers: { cookie } })
 
-            if(`${login.data}`.includes("message")){
+            if (`${login.data}`.includes("message")) {
                 App.loginLog("Error in login");
                 return;
             }
