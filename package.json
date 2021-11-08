@@ -1,6 +1,6 @@
 {
   "name": "PBots",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "Habbo Bot in Node",
   "main": "index.js",
   "dependencies": {
