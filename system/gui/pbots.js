@@ -16,13 +16,19 @@ function logsSwitch() {
 	}
 }
 
+function switchPHeadless() {
+	sendMessage(JSON.stringify({ action: "switch_p_headless", data: {} }));
+}
+
 function startButton() {
 	if (!started) {
 		document.getElementById("startBtn").innerHTML = "Stop";
+		document.getElementById('puppeteer_headless').disabled = true;
 		started = true;
 		login();
 	} else {
 		document.getElementById("startBtn").innerHTML = "Start";
+		document.getElementById('puppeteer_headless').disabled = false;
 		started = false;
 		var json = JSON.stringify({ action: "stop", data: {} });
 		sendMessage(json);

@@ -13,7 +13,10 @@ const axios = require('axios')
 const dataPath = app.getPath('userData');
 var pJson = require('./package.json');
 const open = require('open');
+const { Puppeteer } = require('puppeteer');
 const discordrp = require('discord-rich-presence')('871927121411440700');
+var puppeteer = require('puppeteer');
+var browser;
 
 // Create json folders
 if (!existsSync(path.join(dataPath, '/system/'))) mkdirSync(path.join(dataPath, '/system/'));
@@ -23,6 +26,12 @@ if (!existsSync(path.join(dataPath, '/system/json/'))) mkdirSync(path.join(dataP
 if (!existsSync(path.join(dataPath, '/system/json/habbos.json'))) {
     writeFile(path.join(dataPath, '/system/json/habbos.json'), JSON.stringify({ data: [] }), function (erro) { });
 }
+
+var puppeteerHeadless = true;
+async function startBrowser() {
+    browser = await puppeteer.launch({ headless: puppeteerHeadless, executablePath: puppeteer.executablePath().replace('app.asar', 'app.asar.unpacked') });
+}
+startBrowser();
 
 /// declare vars
 var isRandomWalk, isFlooding, Accounts = 0, Connections = 0, mainWindow, roomId;
@@ -59,7 +68,7 @@ app.on('ready', () => {
         }
     })
     mainWindow.loadFile(path.join(__dirname, '/system/gui/PBots.html'))
-    // mainWindow.webContents.openDevTools()
+    //mainWindow.webContents.openDevTools()
 
     mainWindow.once('ready-to-show', () => {
         mainWindow.setTitle("PBots 1.0");
@@ -82,10 +91,13 @@ app.on('ready', () => {
 
 });
 
+console.log(path.join(dataPath, '/system/json/habbos.json'));
+console.log(path.join(dataPath, '/system/json/configuration_cache.json'));
+
 /// check updates
 app.on("ready", () => {
     checkUpdates();
-}); 47
+});
 
 /// handle ipc messages
 ipcMain.on('pbots', function (event, arg) {
@@ -115,6 +127,10 @@ async function HandleMessage(message) {
     try {
         const response = JSON.parse(message);
         switch (response.action) {
+
+            case "switch_p_headless":
+                await SwitchPuppeteerHeadless();
+                break;
 
             case "add_habbo":
                 if (response.data.habboName == "") return;
@@ -148,13 +164,13 @@ async function HandleMessage(message) {
                     if (enabled == false) return;
                     var jsonHoteis = JSON.parse(readFileSync(path.join(dataPath, '/system/json/habbos.json'), 'utf8')).data;
                     if (jsonHoteis[response.data.hotel].cms == "cosmic") {
-                        new CosmicLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+                        new CosmicLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel], browser); Accounts++;
                     } else if (jsonHoteis[response.data.hotel].cms == "crazzy") {
-                        new CrazzYLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+                        new CrazzYLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel], browser); Accounts++;
                     } else if (jsonHoteis[response.data.hotel].cms == "brain") {
-                        new BrainLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+                        new BrainLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel], browser); Accounts++;
                     } else if (jsonHoteis[response.data.hotel].cms == "hionix") {
-                        new HionixLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel]); Accounts++;
+                        new HionixLogin(response.data.accounts[i].username, response.data.password, jsonHoteis[response.data.hotel], browser); Accounts++;
                     }
                     await new Promise(resolve => setTimeout(resolve, 500));
                 }
@@ -246,6 +262,13 @@ function randomWalk() {
     }, 500);
 }
 
+async function SwitchPuppeteerHeadless() {
+    puppeteerHeadless = !puppeteerHeadless;
+    if (browser)
+        await browser.close();
+    browser = await puppeteer.launch({ headless: puppeteerHeadless, executablePath: puppeteer.executablePath().replace('app.asar', 'app.asar.unpacked') });
+}
+
 async function checkUpdates() {
     const { data: dom } = await axios.get("https://raw.githubusercontent.com/pedruhb/pedruhb/main/versions/pbots");
     if (pJson.version != dom.replace(/(\r\n|\n|\r)/gm, "")) {
@@ -293,6 +316,7 @@ module.exports.packetLog = (message) => {
 module.exports.updateCounter = () => {
     mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
 }
+
 setInterval(() => {
     setPresence();
     mainWindow.send("pbots", JSON.stringify({ tipo: "bot_count", connected: Handler.botCount(), accounts: Accounts }));
@@ -301,3 +325,5 @@ setInterval(() => {
 module.exports.getRoomId = () => {
     return roomId;
 }
+
+module.exports.browser = browser;
